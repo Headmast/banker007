@@ -1,0 +1,72 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: #0b1220;
+  color: #e6edf3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game-root {
+  position: relative;
+}
+
+canvas#game {
+  background: linear-gradient(#1a2a44, #0b1220 60%);
+  border: 2px solid #1f6feb;
+  border-radius: 8px;
+  image-rendering: pixelated;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.5);
+}
+
+.overlay.hidden { display: none; }
+
+.panel {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 20px 24px;
+  width: 420px;
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+.panel h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.panel p { margin: 6px 0; color: #c9d1d9; }
+
+.controls {
+  margin: 10px 0 16px;
+  padding: 8px 10px;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+}
+
+button#start-btn {
+  background: #238636;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button#start-btn:hover { background: #2ea043; }
+
+

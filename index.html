@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Банковский Супергерой — Платформер</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game" width="960" height="540"></canvas>
+    <div id="overlay" class="overlay">
+      <div class="panel">
+        <h1>Банковский Супергерой</h1>
+        <p>Очисти улицы от телефонных мошенников и грабителей!</p>
+        <div class="controls">
+          <p><strong>Управление</strong></p>
+          <p>Движение: ← → или A D</p>
+          <p>Прыжок: Space / W / ↑</p>
+          <p>Атака: K / J</p>
+          <p>Старт: Enter • Перезапуск: R</p>
+        </div>
+        <button id="start-btn">Начать (Enter)</button>
+      </div>
+    </div>
+  </div>
+  <script src="game.js"></script>
+  <script>
+    // Simple keyboard shortcut to start via Enter
+    const overlay = document.getElementById('overlay');
+    const startBtn = document.getElementById('start-btn');
+    function startGame() {
+      if (window.Game && typeof window.Game.start === 'function') {
+        window.Game.start();
+      } else {
+        // Fallback: directly spawn via Enter handler in game.js
+      }
+      overlay.classList.add('hidden');
+    }
+    startBtn.addEventListener('click', startGame);
+    window.addEventListener('keydown', (e) => {
+      if (!overlay.classList.contains('hidden') && e.key === 'Enter') startGame();
+    });
+  </script>
+</body>
+</html>
+
+
+
