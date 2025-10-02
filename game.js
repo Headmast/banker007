@@ -29,6 +29,26 @@
 
   // Camera
   const camera = { x: 0, y: 0 };
+  const debugEl = document.getElementById('debug');
+  const Debug = {
+    lines: [],
+    lastFlush: 0,
+    maxLines: 80,
+    log: function(msg) {
+      this.lines.push(msg);
+      if (this.lines.length > this.maxLines) this.lines.shift();
+    },
+    flush: function(now) {
+      if (!debugEl) return;
+      if (now - this.lastFlush < 150) return; // throttle ~6fps
+      this.lastFlush = now;
+      debugEl.textContent = this.lines.join('\n');
+    },
+    clearFrame: function() {
+      // clear each frame to keep only recent activity
+      this.lines = [];
+    }
+  };
 
   // Level geometry (simple tiles as rectangles)
   // Units are pixels
@@ -454,6 +474,7 @@
           this.dir = dx < 0 ? -1 : 1;
           this.attackCooldown = 0.7 + this.attackDesync; // staggered
           this.attackWindow = 0.22 + (this.kind === 'robber' ? 0.05 : 0);
+          Debug.log('[AI] attack start');
         }
       }
     }
@@ -504,21 +525,8 @@
   function spawnLevel() {
     state.player = new Player(40, H - 200);
     const groundY = H - 40 - 36; // ground top for enemy height 36
-    state.enemies = [
-      // ledges
-      new Enemy(300, H - 180, 'scammer'),
-      new Enemy(520, H - 250, 'robber'),
-      new Enemy(820, H - 160, 'scammer'),
-      new Enemy(1120, H - 220, 'robber'),
-      new Enemy(1420, H - 260, 'robber'),
-      new Enemy(1700, H - 170, 'scammer'),
-      // ground patrols
-      new Enemy(950, groundY, 'scammer'),
-      new Enemy(1250, groundY, 'robber'),
-      new Enemy(1850, groundY, 'robber'),
-      new Enemy(2150, groundY, 'scammer'),
-      new Enemy(2400, groundY, 'robber')
-    ];
+    // DEBUG: keep only the first enemy to test navigation
+    state.enemies = [ new Enemy(300, H - 180, 'scammer') ];
     state.running = true;
     state.gameOver = false;
     state.victory = false;
@@ -563,9 +571,8 @@
     if (hb) {
       for (let e of state.enemies) {
         if (e.alive && aabb(hb, e)) {
-          e.alive = false;
-          p.score += e.kind === 'robber' ? 200 : 100;
-          SFX.play('enemyDown');
+          // DEBUG: no damage mode — just log hit
+          Debug.log('[HIT] player->enemy');
         }
       }
     }
@@ -577,25 +584,14 @@
       const ehb = e.getAttackHitbox && e.getAttackHitbox();
       if (ehb && aabb(p, ehb)) {
         if (e.hitCooldown <= 0) {
-          p.health -= 1;
+          // DEBUG: no damage mode
           e.hitCooldown = 0.8;
-          SFX.play('hit');
-          p.vx = (p.x < e.x) ? -220 : 220;
-          p.vy = -220;
-          if (p.health <= 0) {
-            state.running = false; state.gameOver = true; state.victory = false;
-          }
+          Debug.log('[HIT] enemy->player');
         }
       } else if (aabb(p, e) && e.hitCooldown <= 0) {
-        p.health -= 1;
+        // DEBUG: contact hit disabled; only log
         e.hitCooldown = 0.8;
-        SFX.play('hit');
-        // knockback
-        p.vx = (p.x < e.x) ? -200 : 200;
-        p.vy = -200;
-        if (p.health <= 0) {
-          state.running = false; state.gameOver = true; state.victory = false;
-        }
+        Debug.log('[HIT] contact enemy->player');
       }
     }
 
@@ -644,6 +640,8 @@
     lastTime = t;
 
     if (state.running) update(dt);
+    // flush debug logs at throttled rate
+    Debug.flush(ts);
     draw();
 
     requestAnimationFrame(loop);

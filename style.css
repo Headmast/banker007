@@ -14,11 +14,31 @@ body {
   position: relative;
 }
 
+.game-and-debug {
+  display: grid;
+  grid-template-columns: 960px 300px;
+  gap: 12px;
+  align-items: start;
+}
+
 canvas#game {
   background: linear-gradient(#1a2a44, #0b1220 60%);
   border: 2px solid #1f6feb;
   border-radius: 8px;
   image-rendering: pixelated;
+}
+
+.debug-panel {
+  width: 300px;
+  height: 540px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #c9d1d9;
+  font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  overflow: auto;
+  white-space: pre-wrap;
 }
 
 .overlay {
